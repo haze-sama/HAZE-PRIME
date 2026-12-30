@@ -138,14 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- Form Submission ---
-  const form = document.querySelector('form');
-  if (form) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      openPopup('success-message');
-      e.target.reset();
-    });
-  }
+  document.querySelector('form')?.addEventListener('submit', enviarFormulario);
 
   // --- Initial State for Pagination Buttons ---
   const safeDisable = (id) => {
@@ -161,6 +154,32 @@ document.addEventListener('DOMContentLoaded', () => {
   setupBlog();
   setupPopups();
 });
+
+async function enviarFormulario(e) {
+  e.preventDefault();
+  const form = e.target;
+  const status = document.getElementById('form-status');
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'Enviando...';
+
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/innovartechs@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const data = await res.json();
+    if (!res.ok || String(data.success) !== 'true') throw new Error(data.message);
+    form.reset();
+    status.textContent = 'Mensaje enviado. Te responderé lo antes posible.';
+  } catch {
+    // No se borra lo escrito, para que la persona pueda reintentar.
+    status.textContent = 'No se pudo enviar. Inténtalo de nuevo o escríbeme a innovartechs@gmail.com.';
+  } finally {
+    button.disabled = false;
+  }
+}
 
 // --- Tab Navigation Logic ---
 function showSection(sectionPrefix, sectionId, event) {
