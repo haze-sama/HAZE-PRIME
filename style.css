@@ -405,3 +405,8 @@ body.popup-open {
     transform: translateY(0);
   }
 }
+
+/* El menú móvil espera fuera de la pantalla: evita que la página se mueva de lado. */
+html, body {
+  overflow-x: clip;
+}
